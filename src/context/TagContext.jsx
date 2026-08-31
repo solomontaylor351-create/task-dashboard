@@ -29,11 +29,15 @@ export const TagProvider = ({ children }) => {
       }
     });
     
-    // Add these to our existing tags (without duplicates)
     const updatedTags = Array.from(uniqueTags);
+
+    // Merge previous tags (user-added) with tags from tasks but avoid unnecessary updates
     setTags(prevTags => {
-      const allTags = new Set([...prevTags, ...updatedTags]);
-      return Array.from(allTags);
+      const merged = Array.from(new Set([...(prevTags || []), ...updatedTags]));
+      if (prevTags && prevTags.length === merged.length && merged.every(t => prevTags.includes(t))) {
+        return prevTags; // no change
+      }
+      return merged;
     });
   }, [tasks]);
 

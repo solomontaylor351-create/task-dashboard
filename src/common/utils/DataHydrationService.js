@@ -1,31 +1,36 @@
-import initialData from '../../data/initialData.json';
-
 /**
  * Service to hydrate the application with initial sample data
+ * Uses dynamic import to avoid bundling the JSON when hydration is disabled
  */
 export const DataHydrationService = {
   /**
-   * Load sample task lists into the application
-   * @returns {Array} Array of sample task lists
+   * Load sample task lists into the application (async)
+   * @returns {Promise<Array>} Array of sample task lists
    */
-  getInitialTaskLists: () => {
-    return initialData.taskLists;
+  getInitialTaskLists: async () => {
+    if (!DataHydrationService.shouldHydrate()) return [];
+    const module = await import('../../data/initialData.json');
+    return module.default?.taskLists || module.taskLists || [];
   },
 
   /**
-   * Load sample tags into the application
-   * @returns {Array} Array of sample tags
+   * Load sample tags into the application (async)
+   * @returns {Promise<Array>} Array of sample tags
    */
-  getInitialTags: () => {
-    return initialData.tags;
+  getInitialTags: async () => {
+    if (!DataHydrationService.shouldHydrate()) return [];
+    const module = await import('../../data/initialData.json');
+    return module.default?.tags || module.tags || [];
   },
 
   /**
-   * Load sample tasks into the application
-   * @returns {Array} Array of sample tasks
+   * Load sample tasks into the application (async)
+   * @returns {Promise<Array>} Array of sample tasks
    */
-  getInitialTasks: () => {
-    return initialData.tasks;
+  getInitialTasks: async () => {
+    if (!DataHydrationService.shouldHydrate()) return [];
+    const module = await import('../../data/initialData.json');
+    return module.default?.tasks || module.tasks || [];
   },
 
   /**
@@ -34,8 +39,6 @@ export const DataHydrationService = {
    * @returns {boolean}
    */
   shouldHydrate: () => {
-    // Check if the VITE_ENABLE_DATA_HYDRATION environment variable is set to 'true'
-    // This allows controlling hydration via build configuration or environment
     return import.meta.env.VITE_ENABLE_DATA_HYDRATION === 'true';
   }
 };
